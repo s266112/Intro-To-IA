@@ -88,5 +88,5 @@ Puoi accedere alle coordinate delle stazioni tramite `env.stations`:
 Ecco un semplice esempio che mostra come "giocare" al gioco usando `WASD` e `EQ` come tasti per i movimenti e per pickup e dropoff (guarda direttamente il codice in `taxi\runner.py` per ulteriori riferimenti).
 
 ```bash
-cd projects
+cd Tutorati/projects
 py -m taxi.runner
