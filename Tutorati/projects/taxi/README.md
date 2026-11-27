@@ -1,92 +1,104 @@
-# Taxi Grid World — Progetto Algoritmi di Ricerca
+# 🚕✨ Taxi Grid World: appunti personali 📝
 
-Benvenuto nell'assegnazione **Taxi Grid World**! In questo progetto implementerai algoritmi di ricerca (come Uninformed Search e $A^*$ Search) con diverse euristiche per trovare il **percorso a costo minimo** per un tassista. Il tuo obiettivo è navigare da una posizione iniziale per prelevare un passeggero e consegnarlo alla destinazione target con costo di percorso minimo.
+Appunti sul progetto di Intro to AI 🤖 (ricerca su grafo con A\*). Il README del prof resta `README.md`; questo è solo per me 😄
 
----
+## 🎯 1. Cosa fa il progetto
 
-## Panoramica e definizione del problema
+Un taxi 🚕 parte da (0,0) su una griglia 15x15 con muri e terreni a costo diverso. Deve:
 
-L'ambiente rappresenta una mappa cittadina a griglia contenente ostacoli (muri), tipi di terreno con costi diversi, un punto di prelievo del passeggero e un punto di consegna finale.
+1. 🔴 andare alla stazione rossa (4,4) e fare `PICKUP` 🧍
+2. 🟢 portare il passeggero alla stazione verde (0,14) e fare `DROPOFF` 🏁
 
-Il tuo compito è diviso in due fasi:
+💡 L'obiettivo è farlo col **costo totale minimo**, non col minor numero di mosse.
 
-1. **Fase di prelievo:** Guida dalla posizione iniziale del taxi fino alla stazione del passeggero ed esegui l'azione `PICKUP`.
-2. **Fase di consegna:** Trasporta il passeggero dalla posizione di prelievo alla stazione di destinazione ed esegui l'azione `DROPOFF`.
+Costi del terreno 🗺️:
 
-L'obiettivo è raggiunto quando il passeggero è consegnato con successo e il taxi si trova alla destinazione finale.
+| Simbolo | Terreno | Costo |
+| :---: | :--- | :---: |
+| `.` | 🛣️ strada | 1 |
+| `r` | 🏘️ residenziale | 3 |
+| `t` | 🚗 traffico | 5 |
+| `$` | 💰 casello | 10 |
+| `#` | 🧱 muro | impassabile |
 
----
+Pickup e dropoff costano 1 ciascuno.
 
-## Rappresentazione dello stato
+## ▶️ 2. Come farlo partire 🐍
 
-Per applicare algoritmi di ricerca su grafo come BFS, Uniform Cost Search (UCS) o $A^*$, devi tenere traccia delle transizioni di stato. Lo stato in `TaxiWorld` è rappresentato come una 5-tupla:
+Da PowerShell 🪟 (o dal terminale di VS Code), dalla cartella `projects`, cioè quella che *contiene* la cartella `taxi`:
 
-$$\text{State} = (x, y, \text{status}, \text{passenger\_loc}, \text{destination\_loc})$$
+```powershell
+# 1. vado nella cartella projects
+cd C:\Users\kokin\Desktop\Prog_Script\Intro-To-IA\Tutorati\projects
 
-- **$x, y$**: coordinate attuali del taxi sulla griglia (indicizzate da 0).
-- **$\text{status}$**: stato attuale del passeggero:
-  - `0`: `PASSENGER_WAITING` (in attesa al punto di prelievo)
-  - `1`: `PASSENGER_IN_TAXI` (in transito)
-  - `2`: `PASSENGER_DELIVERED` (alla destinazione)
-- **$\text{passenger\_loc}$**: indice della stazione di prelievo del passeggero (`0` = Red Station).
-- **$\text{destination\_loc}$**: indice della stazione di destinazione (`1` = Green Station).
+# 2. attivo il venv (se non c'è (.venv_ia) davanti al prompt)
+..\..\.venv_ia\Scripts\activate
+```
 
----
+Poi lancio i programmi Python 🐍:
 
-## Azioni e costi di movimento
+| Cosa | Comando |
+| :--- | :--- |
+| ✅ Test della consegna (usa `taxi/submission.py`) | `py -m taxi.test` |
+| 🎮 Giocare a mano (WASD = muovi, E = pickup, Q = dropoff) | `py -m taxi.runner` |
 
-Lo spazio delle azioni è composto da 6 azioni discrete:
+## 📊 3. Come leggere il risultato 👀
 
-| ID azione | Nome azione | Descrizione | Costo base |
-| :---: | :---: | :--- | :---: |
-| `0` | `UP` | Muovi in su di 1 cella | Dipendente dal terreno |
-| `1` | `DOWN` | Muovi in giù di 1 cella | Dipendente dal terreno |
-| `2` | `LEFT` | Muovi a sinistra di 1 cella | Dipendente dal terreno |
-| `3` | `RIGHT` | Muovi a destra di 1 cella | Dipendente dal terreno |
-| `4` | `PICKUP` | Preleva il passeggero alla stazione | `1` |
-| `5` | `DROPOFF` | Consegna il passeggero alla destinazione | `1` |
+L'output è un dizionario:
 
-### Costi del terreno
+```
+{'solution': True, 'cost': 97.0, 'steps': 70, 'optimal_solution': True, 'search_time': 0.0013}
+```
 
-Celle diverse della griglia comportano costi di attraversamento diversi:
+| Campo | Significato |
+| :--- | :--- |
+| `solution` 🎉 | `True` = il taxi ha consegnato il passeggero |
+| `cost` 💶 | costo totale cumulativo (quello che conta) |
+| `steps` 👣 | numero di azioni eseguite |
+| `optimal_solution` 🏅 | `True` se il costo è uguale a quello atteso dal test (97) |
+| `search_time` ⚡ | secondi medi per una ricerca (10 ripetizioni), circa 1,3 ms |
 
-| Simbolo | Tipo di terreno | Colore nel render | Costo (impatto su $g(n)$) |
-| :---: | :--- | :--- | :---: |
-| `.` | Strada | Grigio chiaro | `1` |
-| `r` | Area residenziale | Verde chiaro | `3` |
-| `t` | Zona di traffico | Arancione chiaro | `5` |
-| `$` | Casello | Viola chiaro | `10` |
-| `#` | Muro | Grigio scuro | Impassabile |
+## 🏆 4. Risultati
 
-> **Nota:** il reward di passo restituito da `env.step(action)` è il costo dell'azione con segno negativo ($R = -c$). Una mossa illegale comporta una penalità di costo $5$ e lascia lo stato invariato.
+🎯 Costo ottimo = **97** = 24 (taxi → passeggero) + 2 (pickup + dropoff) + 71 (passeggero → destinazione). Verificato anche con un Dijkstra a parte 🔍
 
----
+## 🧠 5. Come funziona il codice (`submission.py`)
 
-## Metodi principali dell'ambiente per la ricerca
+Algoritmo: **A\*** in graph search ⭐
 
-Puoi interfacciarti con l'ambiente direttamente tramite metodi di supporto pensati appositamente per gli algoritmi di ricerca, senza modificare lo stato live:
+- 🧩 **Stato**: tupla `(x, y, status, passenger_loc, destination_loc)`, usata come chiave nei dizionari.
+- 💰 **`g`**: dizionario con il costo migliore trovato finora per ogni stato.
+- 👪 **`parent`**: per ogni stato, da quale stato e con quale azione ci sono arrivato (serve a ricostruire il piano).
+- 📬 **`frontier`**: coda di priorità (`heapq`) con tuple `(f, -g, stato)`, dove `f = g + h`. A parità di `f` esce prima lo stato con `g` maggiore.
+- 🗑️ **Entry vecchie**: `heapq` non permette di cambiare una priorità, quindi inserisco le copie migliori e salto quelle vecchie quando le estraggo.
+- 🏁 **Goal test all'estrazione**, non alla generazione: solo allora il costo è sicuramente minimo.
+- 🔙 **Piano**: risalgo da goal a start con `parent`, poi `reverse()`. `act()` consuma il piano un'azione alla volta.
 
-### Metodi per stato e azioni
+### 📐 Euristica
 
-- `env.get_state()`: restituisce la tupla dello stato corrente.
-- `env.is_goal(state=None)`: verifica se lo stato dato (o quello corrente) soddisfa la condizione di goal.
-- `env.get_possible_actions(state=None)`: restituisce una lista di azioni legali disponibili dallo stato specificato.
-- `env.get_action_cost(state, action)`: restituisce il costo di transizione dell'esecuzione di `action` da `state`. Restituisce `inf` per azioni illegali.
-- `env.get_successor(state, action)`: restituisce la tupla del **prossimo stato** risultante dopo aver eseguito `action` da `state` ( **non** altera l'ambiente reale).
+Distanza di Manhattan divisa per fase, ignorando muri e costi del terreno:
 
-### Posizioni delle stazioni
+- 🧍 passeggero in attesa: taxi → passeggero + passeggero → destinazione + 2 (pickup e dropoff)
+- 🚕 passeggero a bordo: taxi → destinazione + 1 (dropoff)
+- 🎉 consegnato: 0
 
-Puoi accedere alle coordinate delle stazioni tramite `env.stations`:
+Perché va bene:
 
-- **Red Station (Prelievo):** `env.stations[0]["pos"]` $\rightarrow (4, 4)$
-- **Green Station (Consegna):** `env.stations[1]["pos"]` $\rightarrow (0, 14)$
+- ✅ **Ammissibile**: ogni mossa costa almeno 1, quindi |dx|+|dy| non supera mai il costo vero.
+- ✅ **Consistente**: una mossa abbassa `h` al massimo di 1, che è ≤ del suo costo.
+- ✅ **Non usa il percorso ottimo**, come richiede la consegna.
 
----
+### 🤔 Perché A\* e non BFS
 
-## Esempio
+La BFS minimizza il numero di mosse, ma qui conta il costo: 3 mosse su traffico costano 15 🚗, 6 mosse su strada costano 6 🛣️. A\* (come UCS) tiene conto dei costi, e in più usa l'euristica per esplorare meno stati 🚀
 
-Ecco un semplice esempio che mostra come "giocare" al gioco usando `WASD` e `EQ` come tasti per i movimenti e per pickup e dropoff (guarda direttamente il codice in `taxi\runner.py` per ulteriori riferimenti).
+## 📁 6. File del progetto
 
-```bash
-cd Tutorati/projects
-py -m taxi.runner
+| File | Cosa è |
+| :--- | :--- |
+| `taxi/submission.py` | 📤 la consegna (inglese, A\*) |
+| `taxi/submission_ita.py` | 🇮🇹 stessa soluzione, commenti in italiano, per studiare |
+| `taxi/agent.py` | 📋 template del prof |
+| `taxi/environment.py` | 🌍 l'ambiente (non toccare) |
+| `taxi/test.py` | 🧪 test del prof (non toccare) |
+| `taxi/runner.py` | 🎮 gioco manuale |
