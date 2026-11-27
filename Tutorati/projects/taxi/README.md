@@ -1,7 +1,5 @@
 # 🚕✨ Taxi Grid World: appunti personali 📝
 
-Appunti sul progetto di Intro to AI 🤖 (ricerca su grafo con A\*). Il README del prof resta `README.md`; questo è solo per me 😄
-
 ## 🎯 1. Cosa fa il progetto
 
 Un taxi 🚕 parte da (0,0) su una griglia 15x15 con muri e terreni a costo diverso. Deve:
