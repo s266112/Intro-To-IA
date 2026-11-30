@@ -1,214 +1,163 @@
-# Logic Project : Planning, Localization, Mapping
+# 🧠✨ Logic Project: appunti personali 📝
 
-Welcome to the **Logic Project**! In this project, you will implement **planning, localization and mapping** using logic in a simple grid world environment. Multiple tasks that will be better described really soon.
+## 🎯 1. Cosa fa il progetto
 
-The goal of this project is not simply to find a solution, but to represent the problem using logic and reason about the available information.
+Un agente 🟨 si muove su una griglia 15x6 con muri 🧱 e celle libere ⬜. Si muove di una cella alla volta (⬆️ UP, ⬇️ DOWN, ⬅️ LEFT, ➡️ RIGHT) e con `env.perceive()` vede le 4 celle intorno a sé 👀.
 
-You are free to choose your logical representation and the solver you prefer (e.g., PySAT, Z3, or another suitable solver).
+Devo risolvere tre task **con la logica**, usando il solver **Z3** ⚙️:
 
----
+1. 🚀 **Planning**: conosco mappa, partenza (0,0) e goal (14,5). Trovo la sequenza di mosse **più corta**.
+2. 📍 **Localization**: conosco solo la mappa. Capisco **dove** si trova l'agente.
+3. 🗺️ **Mapping**: conosco solo partenza (1,1) e dimensioni. Ricostruisco la **mappa completa**.
 
-## Overview & Problem Definition
+💡 In tutti e tre descrivo il problema con variabili vero/falso e regole, e Z3 trova la risposta.
 
-The environment represents a grid world containing obstacles (walls) and free tiles where to move.
+Valori di `perceive()` 👀:
 
-The 3 main tasks to solve (using logic) are:
+| Valore | Significato |
+| :---: | :--- |
+| `-1` | 🚫 fuori dalla griglia |
+| `0` | ⬜ cella libera |
+| `1` | 🧱 muro |
 
-1. **Planning** : given a starting point and a goal point, find the path that connects the two. Are you able to find the quickest path?
-2. **Localization** : given the map of the grid, perceiving the environment and moving, are you able to locate yourself?
-3. **Mapping** : not knowing the map of the grid, perceiving the environment and moving, are you able to create a map of the grid world?
+Coordinate **(x, y)**: x = colonna, y = riga (cresce verso il basso ⬇️).
 
-### 1. Planning
+## ▶️ 2. Come farlo partire 🐍
 
-**Available information**:
-
-* The complete grid map
-* The initial position of the agent
-* The goal position
-* The available actions
-
-**Objective**:
-
-Find a sequence of actions that moves the agent from its initial position to the goal position without crossing walls or leaving the grid.\
-You should aim to find an optimal solution, minimizing the total number of actions.
-
-**Possible logical approach**:
-
-You can formulate planning as a bounded satisfiability problem.
-
-For example, introduce propositional variables representing the agent's position at each time step:
-
-$$
-At(x, y, t)
-$$
-
-You can then encode:
-
-* The initial position
-* The relationship between actions and position transitions
-* The impossibility of moving through walls
-* The requirement that the agent occupies exactly one position at each time step
-* The goal condition
-
-One possible strategy is to incrementally increase the planning horizon until a satisfying model is found.
-
-### 2. Localization
-
-**Available information**:
-
-* The complete grid map
-* The agent's movement actions
-* Local observations of the environment
-
-**Unknown information**:
-
-* The initial position of the agent
-
-**Objective**:
-
-Determine the actual position of the agent using observations and movements.\
-You cannot directly access the agent's position. You must infer it from the information provided by the environment. Notice: this is Python, so you could **theoretically** access them, **but**, if you do we known and then no points are assigned!
-
-**Possible logical approach**:
-
-Maintain a set of candidate positions representing all locations where the agent could currently be.\
-Initially, every traversable cell may be considered a candidate.\
-After each observation, eliminate candidates whose expected neighborhood does not match the observed neighborhood.\
-After executing an action, update the candidate positions according to the movement rules.\
-Repeat this process until only one candidate position remains.
-
-You may also consider choosing actions strategically to distinguish between candidate positions as efficiently as possible.
-
-### 3. Mapping 
-
-**Available information**:
-
-* The dimensions of the grid
-* The initial position of the agent
-* The agent's movement actions
-* Local observations of the environment
-
-**Unknown information**:
-
-* The layout of the grid, including walls and free cells
-
-**Objective**:
-
-Reconstruct the complete grid map by exploring the environment and collecting local observations.\
-You must maintain your own representation of the map.\
-Again, you cannot directly access the map. You must infer it from the information provided by the environment. Notice again: this is Python, so you could **theoretically** access them, **but**, if you do we known and then no points are assigned!
-
-For convenience, use the following convention:
-
-| Value | Meaning |
-| :---: | :---: |
-| -1 | Unknown cell (but it means outside cell in the `env.perceive()` output)| 
-| 0  | Free cell |
-| 1  | Wall |
-
-**Possible logical approach**:
-
-Start with a completely unknown map.\
-Whenever you perceive the environment, update the corresponding neighboring cells in your internal representation.\
-You must also reason about which cells are known, which are still unknown, and where the agent can move to discover new information.\
-You can formulate constraints relating observations, positions, and the possible map configurations.\
-The task is complete when the entire map has been reconstructed correctly, including both walls and free cells.\
-You may revisit previously explored locations whenever necessary.
-
-Important: These are suggestions, not prescribed implementations. You are expected to design your own logical representation and explain the reasoning behind your choices.
-
----
-
-## Environment Interaction
-
-In order to interact with the environment you can use the simple interface: 
-
-```python
-neighborhood = env.perceive() # this is the Von-Neumann neighborhood of radius 1
-action = something # here is up to you 
-env.act(action) # update the environment based on your action
-```
-
-The neighborhood is returned as a list of four values, following this order:
-
-| Index | Direction |
-|:---:|:---:|
-| 0 | UP |
-| 1 | DOWN |
-| 2 | LEFT |
-| 3 | RIGHT |
-
-Each value represents:
-- `-1`: Outside the grid
-- `0`: Free cell
-- `1`: Wall
-
-The `env.act(action)` method returns:
-- `True` if the movement was successfully executed.
-- `False` if the movement was illegal (e.g., attempting to cross a wall or leave the grid).
-
-An illegal action does not change the agent's position.
-
-The interfaces present also the utilities methods:
-
-```
-env.get_observation()
-env.is_goal()
-```
-
-Unlike a purely simulated environment, `env.act(action)` directly updates the internal state of the environment. Therefore, you should be careful when testing your algorithms. So: `env.perceive()` provides information about the current position, `env.act(action)` changes the actual position if the action is legal.
-
-In order to render the environment, each task has its unique protocol to follow:
-
-1. **Planning** : nothing to add, plain `env.render()`
-2. **Localization** : pass the list of tuples containing the possible position you think you are in, `env.render(possible_positions)`
-3. **Mapping** : pass the list of list (grid) containing the values of the different tiles mapped until now, `env.render(known_map)` 
-
----
-
-## Actions
-
-The action space consists of 4 discrete actions:
-
-| Action ID | Action Name | Description |
-| :---: | :---: | :---: |
-| `0` | `UP` | Move up 1 cell | 
-| `1` | `DOWN` | Move down 1 cell |
-| `2` | `LEFT` | Move left 1 cell |
-| `3` | `RIGHT` | Move right 1 cell |
-
----
-
-## Example
+Dal terminale di WSL 🐧, dalla cartella `projects`, cioè quella che *contiene* la cartella `logic`:
 
 ```bash
-cd projects
-py -m logic.environment
+# 1. vado nella cartella projects
+cd /mnt/c/Users/kokin/Desktop/Prog_Script/Intro-To-IA/Tutorati/projects
+
+# 2. attivo il venv (se non c'è (.venv_ia) davanti al prompt)
+source ../../.venv_ia/bin/activate
 ```
 
-Use this example just to explore the 3 different environment for the three different tasks.
+Poi lancio i programmi Python 🐍:
 
----
+| Cosa | Comando |
+| :--- | :--- |
+| ✅ Un task della consegna (si sceglie con `CURRENT_TASK` in cima al file) | `python -m logic.submission` |
+| 🇮🇹 Lo stesso con la versione italiana | `python -m logic.submission_ita` |
+| 👀 I tre ambienti del prof, senza soluzione | `python -m logic.environment` |
 
-## Your work
-
-You must implement a file named `submission.py` where you implement the solutions (following the structure present in `example.py`). In order to make it easier for you, you can literally copy and paste the code in `example.py` to begin with. Later modified where needed!
-
-Once you have solved the various tasks (but also once at the time) you will be able to visualize what you're doing in the following way:
+🔁 Tutti e tre i task di fila, senza toccare il file:
 
 ```bash
-cd projects
-py -m logic.submission 
+python -c "
+import logic.submission as m
+for task in [m.Task.PLANNING, m.Task.LOCALIZATION, m.Task.MAPPING]:
+    m.CURRENT_TASK = task
+    m.main()
+"
 ```
 
-**It is important that you add** your `name` `surname` and `student id` in the header of the file (first line in the format NAME SURNAME STUDENT-ID). Later you will upload the file to Teams.
+⚙️ In cima al file: `CURRENT_TASK` sceglie il task, `RENDER_DELAY` la velocità dell'animazione 🐢.
 
-Really important thing: you can change whatever you like, **but**:
+## 📊 3. Come leggere il risultato 👀
 
-- you **must not change** the definitions of the methods
-- you **can use PySat, PyZ3 or any other SAT solvers**, but you need to use logic
-- you **must not access internal environment attributes or information that is explicitly defined as unknown for the task you are solving**
-- you must **describe your decision with comments** here and there
-- you must **not use only LLM / agents** to solve the task. If you do it, we will know and assign 0 points to your work
+| Task | Output sul terminale | Nella finestra |
+| :--- | :--- | :--- |
+| 🚀 Planning | `Solution: [...]` e `Goal reached!` | 🟨 va dal 🟩 (partenza) al 🟥 (goal) |
+| 📍 Localization | `Estimated position: [(6, 1)]` | 🟨 = posizioni possibili: 6 → 2 → 1 |
+| 🗺️ Mapping | `Starting MAPPING task...` | la griglia parte grigia ❓ e si scopre 🔦 |
 
-The assignments will be evaluated based on the respect of the rules and the overall results.
+| Scritta | Significato |
+| :--- | :--- |
+| `Solution` 📜 | lista delle mosse trovate |
+| `Goal reached!` 🎉 | il piano eseguito nell'ambiente arriva davvero al goal |
+| `Estimated position` 🎯 | l'unica posizione rimasta possibile |
+
+## 🏆 4. Risultati
+
+- 🚀 **Planning**: **33** mosse, il minimo possibile. Verificato anche con una BFS a parte 🔍
+- 📍 **Localization**: trovata **(6, 1)** in 2 mosse (LEFT, UP) partendo da (7, 2). Provata da tutte le 38 celle libere: sempre giusta, al massimo 4 mosse ✅
+- 🗺️ **Mapping**: mappa ricostruita **uguale a quella vera**, angoli compresi, in **54** passi 🎉
+
+## 🧠 5. Come funziona il codice (`submission.py`)
+
+Solver: **Z3**, usato come SAT solver ⚡
+
+- 🔤 **Variabili**: `At(x, y, t)` = al tempo t sono in (x, y), `Move(a, t)` = al tempo t faccio l'azione a, `Wall(x, y)` = in (x, y) c'è un muro.
+- ☝️ **"Esattamente uno"**: `Or` (almeno uno) + `AtMost` (al massimo uno).
+- ❓ **Domande a Z3**: `solver.check(ipotesi)` dice se una cosa è **possibile** (`sat`) o **impossibile** (`unsat`), senza lasciare l'ipotesi nel solver.
+
+### 🚀 Planning: SAT con orizzonte crescente
+
+- 🟩 al tempo 0 sono **solo** nella partenza.
+- ➡️ `add_step`: un'azione e una posizione a ogni tempo, e "se sono in p e faccio a, dopo sono nella cella vicina".
+- 🚫 le `At` esistono solo per le celle libere, e le mosse verso muri o fuori griglia sono vietate.
+- 🔁 provo 0, 1, 2, … passi: il primo orizzonte possibile è il **più corto**.
+- 💡 il goal lo passo a `check()` come ipotesi, così riuso lo stesso solver.
+- 📜 `extract_plan` legge le azioni vere dal modello.
+
+### 📍 Localization: elimino le posizioni impossibili
+
+- 🧱 do a Z3 tutti i muri della mappa nota e "parto da **una sola** cella libera".
+- 👀 `add_observation`: "se sono qui, i vicini sono come li vedo".
+- 🚧 `add_motion`: "se ero qui, ora sono là", oppure, se `env.act()` dà False, "davanti c'è un muro e sono fermo".
+- ✅ `candidates`: le celle dove Z3 dice che è possibile essere.
+- ✂️ `choose_actions` + `predict`: sulla mappa nota simulo cosa vedrebbe ogni candidato e scelgo la sequenza che li separa meglio, poi la eseguo **tutta**.
+- 🎯 mi fermo quando resta un solo candidato.
+
+### 🗺️ Mapping: deduco la mappa ed esploro
+
+- ❓ parto con la mappa tutta a `-1`.
+- 📝 `add_percept_facts`: la cella dove sono è libera e i vicini diventano `Wall` / `Not(Wall)`.
+- 🔒 `add_enclosed_rule`: "una cella con tutti i vicini muri è irraggiungibile, quindi è un muro". Così deduco anche gli angoli, che non si vedono mai.
+- 🤔 `update_map`: se "libera" è impossibile → muro `1` 🧱, se "muro" è impossibile → libera `0` ⬜.
+- 🔦 `path_to_frontier`: BFS sulle celle libere note fino alla più vicina con vicini ignoti.
+- 📸 a ogni passo salvo una copia della mappa nella storia.
+
+### 🔒 Regole della consegna
+
+- ✅ dall'ambiente uso solo `env.perceive()`, `env.act()` e le informazioni iniziali del template.
+- ✅ non leggo mai `env.position`, `env.map`, `env.walls`.
+- ✅ le definizioni di `solve_planning`, `solve_localization`, `solve_mapping` sono quelle del template.
+
+## 🤔 6. Domande e risposte
+
+**1. ⚙️ Perché ho usato Z3?**
+Il progetto chiede di usare la logica. Con Z3 descrivo il problema con variabili vero/falso (`At`, `Move`, `Wall`) e regole, e il solver trova una soluzione che le rispetta tutte, oppure mi dice che è impossibile. Le stesse due domande ("è possibile?" / "è impossibile?") mi servono in tutti e tre i task.
+
+**2. 🏆 Perché nel planning il piano trovato è il più corto?**
+Provo gli orizzonti in ordine: 0, 1, 2, … passi. Per tutti quelli più piccoli Z3 risponde "impossibile", quindi il primo orizzonte possibile è la lunghezza minima (33 mosse).
+
+**3. 💡 Perché passo il goal a `check()` e non con `add()`?**
+Quello che aggiungo con `add()` resta nel solver per sempre. Se aggiungessi "al tempo T sono nel goal" e fallisse, al giro dopo dovrei essere nel goal sia a T sia a T+1. Passato a `check()` come ipotesi vale solo per quella domanda, così riuso lo stesso solver e aggiungo un passo alla volta.
+
+**4. 🧱 Come impedisco di entrare nei muri?**
+In due modi: le variabili `At` esistono solo per le celle libere, quindi non posso mai stare su un muro; e se la cella di arrivo è un muro o è fuori dalla griglia, vieto l'azione con `Not(And(At, Move))`.
+
+**5. 📍 Come funziona la localization?**
+La mappa è nota, quindi do al solver tutti i fatti `Wall`. Ogni percezione diventa "se sono qui, i vicini sono come li vedo", ogni mossa "se ero qui, ora sono là" (oppure "sono fermo e davanti c'è un muro", se `env.act()` restituisce False). Una cella è candidata se `At(x, y, t)` è ancora possibile. Mi fermo quando ne resta una.
+
+**6. ☝️ Perché serve "una sola posizione" a ogni tempo nella localization?**
+Le regole di movimento dicono solo dove vado partendo da una cella, ma non vietano di essere anche altrove. Senza `AtMost` il solver potrebbe rendere vera una `At(x, y, t)` che non deriva da nessuna partenza, e i candidati non diminuirebbero mai.
+
+**7. ✂️ Come scelgo le mosse e perché eseguo tutta la sequenza?**
+Sulla mappa nota simulo, per ogni candidato, cosa vedrebbe dopo una sequenza di mosse, e scelgo la sequenza più corta che lascia il gruppo di candidati indistinguibili più piccolo. Se eseguissi solo la prima mossa, al giro dopo potrei sceglierne un'altra e andare avanti e indietro all'infinito.
+
+**8. 🎯 La localization trova la posizione iniziale o quella attuale?**
+Quella attuale, che è quella che il template disegna e stampa: (6, 1). La partenza è (7, 2): da lì l'agente ha fatto LEFT e poi UP.
+
+**9. 🗺️ Come funziona il mapping?**
+Ogni percezione aggiunge fatti `Wall` / `Not(Wall)`, e la cella dove sono è libera. Per ogni cella ignota chiedo a Z3 se "libera" è impossibile (allora è un muro) o se "muro" è impossibile (allora è libera). Per esplorare uso una BFS sulle celle già sapute libere verso la più vicina che ha ancora vicini ignoti. La posizione la calcolo io, da `starting_position` e dal risultato di `env.act()`.
+
+**10. 🔒 Perché ho aggiunto la regola delle celle chiuse nel mapping?**
+Nella mappa ci sono 11 celle (gli angoli e alcuni muri di bordo) che non si vedono mai da nessuna cella raggiungibile, quindi senza una regola in più resterebbero ignote. Con "una cella con tutti i vicini muri è un muro" le deduco: è irraggiungibile, quindi per l'agente equivale a un muro. Così la mappa finale coincide con quella vera.
+
+**11. ✅ Perché non violo le regole del prof?**
+Non leggo mai `env.position`, `env.map`, `env.walls` o altri attributi interni. Uso solo `env.perceive()`, `env.act()` e le informazioni iniziali passate dal template. `predict` usa la mappa nota della localization, che il template mi dà, e non muove l'agente.
+
+## 📁 7. File del progetto
+
+| File | Cosa è |
+| :--- | :--- |
+| `logic/submission.py` | 📤 la consegna (inglese, Z3) |
+| `logic/submission_ita.py` | 🇮🇹 stessa soluzione, commenti in italiano e spiegazione delle scelte, per studiare |
+| `logic/example.py` | 📋 template del prof |
+| `logic/environment.py` | 🌍 l'ambiente (non toccare) |
+| `logic/__init__.py` | 📦 file vuoto che rende `logic` un pacchetto |
+| `README_mio.md` | 📝 questi appunti |
