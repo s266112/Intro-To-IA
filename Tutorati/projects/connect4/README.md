@@ -1,122 +1,149 @@
-# Connect 4 Project
+# 🔴🟡✨ Connect 4 (Forza 4): appunti personali 📝
 
-Welcome to the **Connect 4 Project**! In this project, you will implement an autonomous agent capable of playing **Connect 4** against other agents (or human players).
+Appunti sul progetto di Intro to AI 🤖 (giochi a due giocatori con Minimax e potatura alfa-beta).
 
-The goal of this project is to design and implement a decision-making strategy that chooses optimal moves given the current state of the game.
+## 🎯 1. Cosa fa il progetto
 
----
+Un agente 🤖 gioca da solo a **Forza 4** su una griglia di 6 righe × 7 colonne. A ogni turno il gioco chiama `act(game)` e l'agente risponde con **una colonna da 0 a 6**.
 
-## Overview & Problem Definition
+| Giocatore | Disco | Sulla griglia | Turno |
+| :--- | :---: | :---: | :---: |
+| A | 🔴 rosso | `1` | primo |
+| B | 🟡 giallo | `2` | secondo |
 
-The environment implements the classic **Connect 4** on a vertical grid of **6 rows and 7 columns**.
+- ⬇️ il disco cade nella cella libera più in basso della colonna
+- 🏆 vince chi mette **4 dischi in fila** (orizzontale, verticale o diagonale)
+- 🤝 griglia piena senza vincitore = pareggio
 
-* **Players**: Two players alternate turns dropping colored disks into one of the 7 columns:
-  * **Player A** (Red disk, represented as `1` on the board, turn index `0`)
-  * **Player B** (Yellow disk, represented as `2` on the board, turn index `1`)
-* **Gravity Rule**: When a player selects a column, their disk falls to the lowest unoccupied row in that column
-* **Winning Condition**: The first player to connect **4 or more** of their own disks consecutively in a **horizontal, vertical, or diagonal** line wins the game
-* **Draw Condition**: If all 42 cells are filled and neither player has connected 4 disks, the game ends in a **draw**
+💡 L'agente deve giocare bene sia da **primo** che da **secondo**, e può simulare le mosse solo su una **copia** della griglia.
 
-**Objective**
+## ▶️ 2. Come farlo partire 🐍
 
-Given the current board configuration and available legal moves, your agent must select a valid column index (`0` to `6`) to maximize its chances of winning (or forcing a draw) while preventing the opponent from completing a line of four.
+Parto sempre da qui 📍 (terminale WSL, con il venv attivo):
 
-> **Important**: You must not modify the internal state of the real game environment directly during your search/simulations. Always work on copies of the board (such as the array returned by `game.get_observations()`).
-
----
-
-## State Representation & Environment Interaction
-
-You can interact with the `Connect4` class using the following interface:
-
-```python
-from connect4.game import Connect4, RenderMode
-
-game = Connect4(render_mode=RenderMode.HUMAN)  # or RenderMode.RGB_ARRAY for headless execution
-board = game.get_observations()                # 6x7 NumPy array (dtype=np.int8)
-legal_actions = game.get_legal_actions()       # 1D NumPy array of valid column indices
-game.act(action)                               # Drop a disk into the chosen column
-game.render()                                  # Update the display (or return an RGB frame)
+```
+(.venv_ia) kokino14@AlessioPC:/mnt/c/Users/kokin/Desktop/Prog_Script/Intro-To-IA$
 ```
 
----
-
-## Board Representation
-
-`game.get_observations()` returns a copy of the 6 x 7 NumPy matrix (`dtype`=`np.int8`), where row 0 is the top row and row 5 is the bottom row.
-
-Each element can have one of the following values with the corresponding meaning:
-
-| Value | Meaning |
-| ---   | ---     |
-| `0`   | Empty cell |
-| `1`   | Player A's disk |
-| `2`   | Player B's disk |
-
----
-
-## Action Space
-
-An action is an integer representing the column index where the disk will be dropped.
-
-An action is legal if the top cell of that column (`board[0, action]`) is empty (`0`).
-
----
-
-## Utility Methods
-
-| Method | Description |
-| ---    | ---         |
-| `game.act(action)` | Executes action for the current player, updates the board, checks for a win, and switches `player_turn`. Returns `True` if the move was valid and applied, `False` otherwise. |
-| `game.get_legal_actions()` | Returns a 1D NumPy array containing all column indices (`0–6`) that are not yet full. |
-| `game.get_observations()` | Returns a `.copy()` of the current `6 x 7` board array. |
-| `game.is_goal(action=None)` | Checks if the last move (or the topmost disk in `action`) created a line of 4+ disks. |
-| `game.is_draw()` | Returns `True` if no legal moves remain and nobody has won. |
-| `game.get_winner()` | Returns `0` if Player A won, `1` if Player B won, or `None` if there is no winner yet. |
-| `game.reset()` | Resets the board and game flags to the initial state and returns the initial observation. | 
-| `game.render(text="")` | Renders the current board state. Accepts an optional status string `text` displayed in the top bar. |
-| `game.close()` | Closes the Pygame window and releases resources. |
-
----
-
-## Human Testing
-
-You can try the game loop directly to test human vs. human (or human vs. random) play via the Pygame interface
+Poi:
 
 ```bash
-cd projects
-py -m connect4.runner
+ls
+cd Tutorati/projects
+python -m connect4.test
 ```
 
----
+| Cosa | Comando |
+| :--- | :--- |
+| 🤖 Agente contro sé stesso (usa `connect4/submission.py`) | `python -m connect4.test` |
+| 🎮 Io contro l'agente (chi inizia è casuale, si clicca sulla colonna) | `python -m connect4.test --pve True` |
+| 🧪 Prova pezzo 1: funzioni sulla griglia | `python -m connect4.prova_pezzo1` |
+| 🧪 Prova pezzo 2: valutazione | `python -m connect4.prova_pezzo2` |
+| 🧪 Prova pezzo 3: Minimax (vince, blocca, batte il casuale) | `python -m connect4.prova_pezzo3` |
+| 🧪 Prova pezzo 4: alfa-beta (confronto con Minimax puro) | `python -m connect4.prova_pezzo4` |
+| 🧪 Prova pezzo 5: scelta di `DEPTH` (circa 1 minuto e mezzo) | `python -m connect4.prova_pezzo5` |
 
-## Your Work
-
-You must implement a file named `submission.py` where you implement the solutions (following the structure present in `example.py`). In order to make it easier for you, you can literally copy and paste the code in `example.py` to begin with. Later modified where needed!
-
-**It is important that you add** your `name` `surname` and `student id` in the header of the file (first line in the format NAME SURNAME STUDENT-ID). Later you will upload the file to Teams.
-
-Once implemented, you can run and visualize your agent against other agents or a human player using:
+Se davanti al prompt non vedo `(.venv_ia)`, lo attivo prima di tutto 🔌:
 
 ```bash
-cd projects
-py -m connect4.test
+source /mnt/c/Users/kokin/Desktop/Prog_Script/Intro-To-IA/.venv_ia/bin/activate
 ```
 
-You can also use
+## 📊 3. Come leggere il risultato 👀
 
-```bash
-cd projects
-py -m connect4.test --pve True
-```
+`connect4.test` non stampa niente: il risultato si vede nella **barra in alto della finestra** 🪟
 
-in order to play against your own implementation.
+| Scritta | Significato |
+| :--- | :--- |
+| `PLAYER A WINS!` 🔴 | ha vinto A (chi ha iniziato) |
+| `PLAYER B WINS!` 🟡 | ha vinto B |
+| `IT'S A DRAW!` 🤝 | pareggio |
 
-Really important thing: you can change whatever you like, **but**:
+I 4 dischi vincenti sono cerchiati di bianco ⚪ e dopo 4 secondi la finestra si chiude da sola.
 
-- you **must not change** the definitions of the methods
-- you must **not access or modify internal game attributes** (e.g., overwriting `game.board` or `game.winner`) to cheat or bypass turn order
-- always run **lookahead simulations on a copy of the board** rather than calling game.act() on the live game instance
-- your agent must play fairly as **either Player A (1) or Player B (2)**, since your submission will be evaluated across matches playing both first and second
-- you must **document and explain your design choices** with clear comments throughout your code
-- you must **not use only LLM / agents** to solve the task. If you do it, we will know and assign 0 points to your work
+Le prove `prova_pezzoN` stampano ogni risultato con accanto `(atteso …)`: se ogni valore è uguale al suo atteso, quel pezzo funziona ✅
+
+## 🏆 4. Risultati
+
+- 🎲 contro un giocatore casuale: **10 vinte su 10 da primo** e **10 vinte su 10 da secondo**
+- 🎯 vince subito quando può e blocca l'avversario quando sta per fare 4
+- ✂️ alfa-beta sceglie **sempre la stessa mossa** di Minimax puro (30 su 30), ma è **circa 10 volte più veloce** (0,012 s contro 0,115 s)
+- ⚡ con `DEPTH = 6`: **0,07 s in media** per mossa, mossa più lenta 0,44 s
+
+## 🧠 5. Come funziona il codice (`submission.py`)
+
+Algoritmo: **Minimax con potatura alfa-beta**, profondità 6 🌳✂️
+
+- 🔺 **MAX** = il mio turno: cerco il valore più alto
+- 🔻 **MIN** = il turno dell'avversario: cerca il valore più basso per me
+
+### 🧱 Funzioni sulla griglia
+
+- 🔢 **`whose_turn`**: conta i dischi. Pari → tocca ad A (`1`), dispari → tocca a B (`2`).
+- 📋 **`legal_moves`**: colonne con la cella in alto (riga 0) vuota.
+- ⬇️ **`drop` / `undo`**: mettono e tolgono un disco sulla mia copia della griglia, invece di copiarla a ogni prova.
+- 🔍 **`is_win`**: controlla le 4 direzioni solo attorno all'ultimo disco messo.
+
+### 📏 Valutazione (`evaluate`)
+
+Quando Minimax arriva a profondità 0, do un voto alla posizione guardando le **69 finestre** di 4 celle in fila (calcolate una volta sola all'avvio):
+
+| Dentro la finestra | Punti |
+| :--- | :---: |
+| 3 dischi miei, il resto vuoto | +5 |
+| 2 dischi miei, il resto vuoto | +2 |
+| 3 dell'avversario, il resto vuoto | −5 |
+| 2 dell'avversario, il resto vuoto | −2 |
+| dischi di tutti e due ("finestra morta") | 0 |
+
+⭐ In più: +3 per ogni mio disco nella colonna centrale, −3 per ogni disco dell'avversario.
+
+### 🌳 Minimax (`minimax`)
+
+1. 📋 leggo le colonne giocabili, dal centro verso i bordi
+2. 🤝 griglia piena → pareggio, valore 0
+3. 📏 profondità 0 → uso `evaluate`
+4. 🔺🔻 decido se sono MAX (muovo io) o MIN (muove l'avversario)
+5. 🔁 provo ogni colonna con `drop`
+6. 🏆 se chi ha mosso vince → `WIN_SCORE + depth` (meglio vincere presto); altrimenti chiamo `minimax` per l'altro giocatore con una mossa in meno, poi `undo`
+7. 🔄 aggiorno il valore migliore e alpha (MAX) o beta (MIN)
+8. ✂️ se `alpha >= beta` → potatura, salto le colonne rimaste
+
+### ✂️ Potatura alfa-beta
+
+- 🔺 **alpha** = il minimo che io mi sono già garantito
+- 🔻 **beta** = il massimo che l'avversario mi lascerebbe
+- se `alpha >= beta` la posizione non verrà mai raggiunta giocando bene, quindi non serve esplorarla
+- 🎯 `MOVE_ORDER = [3, 2, 4, 1, 5, 0, 6]`: provando prima le colonne centrali trovo subito un alpha alto e poto di più
+
+### 🤖 `act(game)`
+
+1. 📸 prendo una copia della griglia con `game.get_observations()` e capisco chi sono con `whose_turn`
+2. 🏁 inizializzo la mossa migliore
+3. 🔁 provo ogni colonna dal centro verso i bordi
+4. 🏆 se vinco subito, gioco quella colonna
+5. 🌳 altrimenti chiedo a `minimax` quanto vale (con alpha = migliore valore trovato finora)
+6. ✅ tengo la colonna con il valore più alto (a parità, la più centrale)
+
+### 📐 Perché `DEPTH = 6`
+
+| `DEPTH` | Media per mossa | Mossa più lenta |
+| :---: | :---: | :---: |
+| 4 | 0,011 s | 0,10 s |
+| 5 | 0,036 s | 0,20 s |
+| 6 ✅ | 0,070 s | 0,44 s |
+| 7 | 0,227 s | 1,87 s |
+
+Ogni livello in più moltiplica il tempo. La 6 resta veloce, e nelle sfide la 7 non risultava chiaramente più forte.
+
+## 📁 6. File del progetto
+
+| File | Cosa è |
+| :--- | :--- |
+| `connect4/submission.py` | 📤 la consegna (inglese, Minimax con alfa-beta) |
+| `connect4/submission_ita.py` | 🇮🇹 stessa soluzione, commenti in italiano e spiegazione delle scelte, per studiare |
+| `connect4/prova_pezzo1.py` … `prova_pezzo5.py` | 🧪 le mie prove, un pezzo alla volta |
+| `connect4/example.py` | 📋 template del prof |
+| `connect4/game.py` | 🌍 il gioco (non toccare) |
+| `connect4/test.py` | 🧪 test del prof (non toccare) |
+| `connect4/runner.py` | 🎮 loop di gioco del prof (non toccare) |
