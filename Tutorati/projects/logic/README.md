@@ -1,5 +1,7 @@
 # 🧠✨ Logic Project: appunti personali 📝
 
+Appunti sul progetto di Intro to AI 🤖 (planning, localization e mapping con la logica e Z3).
+
 ## 🎯 1. Cosa fa il progetto
 
 Un agente 🟨 si muove su una griglia 15x6 con muri 🧱 e celle libere ⬜. Si muove di una cella alla volta (⬆️ UP, ⬇️ DOWN, ⬅️ LEFT, ➡️ RIGHT) e con `env.perceive()` vede le 4 celle intorno a sé 👀.
@@ -24,23 +26,31 @@ Coordinate **(x, y)**: x = colonna, y = riga (cresce verso il basso ⬇️).
 
 ## ▶️ 2. Come farlo partire 🐍
 
-Dal terminale di WSL 🐧, dalla cartella `projects`, cioè quella che *contiene* la cartella `logic`:
+Parto sempre da qui 📍 (terminale WSL, con il venv attivo):
 
-```bash
-# 1. vado nella cartella projects
-cd /mnt/c/Users/kokin/Desktop/Prog_Script/Intro-To-IA/Tutorati/projects
-
-# 2. attivo il venv (se non c'è (.venv_ia) davanti al prompt)
-source ../../.venv_ia/bin/activate
+```
+(.venv_ia) kokino14@AlessioPC:/mnt/c/Users/kokin/Desktop/Prog_Script/Intro-To-IA$
 ```
 
-Poi lancio i programmi Python 🐍:
+Poi:
+
+```bash
+ls
+cd Tutorati/projects
+python -m logic.submission
+```
 
 | Cosa | Comando |
 | :--- | :--- |
 | ✅ Un task della consegna (si sceglie con `CURRENT_TASK` in cima al file) | `python -m logic.submission` |
 | 🇮🇹 Lo stesso con la versione italiana | `python -m logic.submission_ita` |
 | 👀 I tre ambienti del prof, senza soluzione | `python -m logic.environment` |
+
+Se davanti al prompt non vedo `(.venv_ia)`, lo attivo prima di tutto 🔌:
+
+```bash
+source /mnt/c/Users/kokin/Desktop/Prog_Script/Intro-To-IA/.venv_ia/bin/activate
+```
 
 🔁 Tutti e tre i task di fila, senza toccare il file:
 

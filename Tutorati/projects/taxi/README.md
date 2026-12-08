@@ -1,6 +1,6 @@
 # 🚕✨ Taxi Grid World: appunti personali 📝
 
-Appunti sul progetto di Intro to AI 🤖 (ricerca su grafo con A\*). Il README del prof resta `README.md`; questo è solo per me 😄
+Appunti sul progetto di Intro to AI 🤖 (ricerca su grafo con A\*). 
 
 ## 🎯 1. Cosa fa il progetto
 
