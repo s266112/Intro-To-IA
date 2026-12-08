@@ -1,5 +1,7 @@
 # 🚕✨ Taxi Grid World: appunti personali 📝
 
+Appunti sul progetto di Intro to AI 🤖 (ricerca su grafo con A\*). Il README del prof resta `README.md`; questo è solo per me 😄
+
 ## 🎯 1. Cosa fa il progetto
 
 Un taxi 🚕 parte da (0,0) su una griglia 15x15 con muri e terreni a costo diverso. Deve:
@@ -23,22 +25,30 @@ Pickup e dropoff costano 1 ciascuno.
 
 ## ▶️ 2. Come farlo partire 🐍
 
-Da PowerShell 🪟 (o dal terminale di VS Code), dalla cartella `projects`, cioè quella che *contiene* la cartella `taxi`:
+Parto sempre da qui 📍 (terminale WSL, con il venv attivo):
 
-```powershell
-# 1. vado nella cartella projects
-cd C:\Users\kokin\Desktop\Prog_Script\Intro-To-IA\Tutorati\projects
-
-# 2. attivo il venv (se non c'è (.venv_ia) davanti al prompt)
-..\..\.venv_ia\Scripts\activate
+```
+(.venv_ia) kokino14@AlessioPC:/mnt/c/Users/kokin/Desktop/Prog_Script/Intro-To-IA$
 ```
 
-Poi lancio i programmi Python 🐍:
+Poi:
+
+```bash
+ls
+cd Tutorati/projects
+python -m taxi.test
+```
 
 | Cosa | Comando |
 | :--- | :--- |
-| ✅ Test della consegna (usa `taxi/submission.py`) | `py -m taxi.test` |
-| 🎮 Giocare a mano (WASD = muovi, E = pickup, Q = dropoff) | `py -m taxi.runner` |
+| ✅ Test della consegna (usa `taxi/submission.py`) | `python -m taxi.test` |
+| 🎮 Giocare a mano (WASD = muovi, E = pickup, Q = dropoff) | `python -m taxi.runner` |
+
+Se davanti al prompt non vedo `(.venv_ia)`, lo attivo prima di tutto 🔌:
+
+```bash
+source /mnt/c/Users/kokin/Desktop/Prog_Script/Intro-To-IA/.venv_ia/bin/activate
+```
 
 ## 📊 3. Come leggere il risultato 👀
 
